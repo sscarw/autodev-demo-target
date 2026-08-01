@@ -1,0 +1,17 @@
+# Demo Target Repo
+
+Простое Todo API на FastAPI. Служит "подопытным" репозиторием для [autodev-pipeline](https://github.com/sscarw/autodev-pipeline) — сюда агент пишет код по тикетам из Jira и открывает PR.
+
+## Запуск
+
+```
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+## Эндпоинты
+
+- `GET /todos` — список задач
+- `POST /todos?title=...` — создать задачу
+- `GET /todos/{id}` — получить задачу
+- `PUT /todos/{id}/complete` — отметить выполненной
