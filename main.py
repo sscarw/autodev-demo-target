@@ -10,6 +10,10 @@ class Todo(BaseModel):
     done: bool = False
 
 
+class TodoUpdate(BaseModel):
+    title: str
+
+
 todos: list[Todo] = []
 next_id = 1
 
@@ -32,6 +36,15 @@ def create_todo(title: str):
 def get_todo(todo_id: int):
     for todo in todos:
         if todo.id == todo_id:
+            return todo
+    raise HTTPException(status_code=404, detail="Todo not found")
+
+
+@app.patch("/todos/{todo_id}")
+def update_todo(todo_id: int, update: TodoUpdate):
+    for todo in todos:
+        if todo.id == todo_id:
+            todo.title = update.title
             return todo
     raise HTTPException(status_code=404, detail="Todo not found")
 

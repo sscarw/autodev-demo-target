@@ -14,5 +14,6 @@ uvicorn main:app --reload
 - `GET /todos` — список задач
 - `POST /todos?title=...` — создать задачу
 - `GET /todos/{id}` — получить задачу
+- `PATCH /todos/{id}` — изменить заголовок задачи (тело: `{"title": "..."}`)
 - `PUT /todos/{id}/complete` — отметить выполненной
 - `DELETE /todos/{id}` — удалить задачу
