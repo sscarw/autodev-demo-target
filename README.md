@@ -15,3 +15,4 @@ uvicorn main:app --reload
 - `POST /todos?title=...` — создать задачу
 - `GET /todos/{id}` — получить задачу
 - `PUT /todos/{id}/complete` — отметить выполненной
+- `DELETE /todos/{id}` — удалить задачу

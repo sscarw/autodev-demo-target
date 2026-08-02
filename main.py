@@ -43,3 +43,11 @@ def complete_todo(todo_id: int):
             todo.done = True
             return todo
     raise HTTPException(status_code=404, detail="Todo not found")
+
+
+@app.delete("/todos/{todo_id}")
+def delete_todo(todo_id: int):
+    for index, todo in enumerate(todos):
+        if todo.id == todo_id:
+            return todos.pop(index)
+    raise HTTPException(status_code=404, detail="Todo not found")
