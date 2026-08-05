@@ -28,6 +28,11 @@ def list_todos(done: bool | None = None):
 @app.post("/todos")
 def create_todo(title: str):
     global next_id
+    title = title.strip()
+    if not title:
+        raise HTTPException(
+            status_code=400, detail="Title must not be empty or whitespace-only"
+        )
     todo = Todo(id=next_id, title=title)
     todos.append(todo)
     next_id += 1
