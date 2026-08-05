@@ -11,6 +11,7 @@ uvicorn main:app --reload
 
 ## Эндпоинты
 
+- `GET /ping` — проверка доступности, возвращает `pong`
 - `GET /todos` — список задач
 - `POST /todos?title=...` — создать задачу
 - `GET /todos/{id}` — получить задачу

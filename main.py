@@ -18,6 +18,11 @@ todos: list[Todo] = []
 next_id = 1
 
 
+@app.get("/ping")
+def ping():
+    return "pong"
+
+
 @app.get("/todos")
 def list_todos():
     return todos
