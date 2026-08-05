@@ -19,8 +19,10 @@ next_id = 1
 
 
 @app.get("/todos")
-def list_todos():
-    return todos
+def list_todos(done: bool | None = None):
+    if done is None:
+        return todos
+    return [todo for todo in todos if todo.done == done]
 
 
 @app.post("/todos")
