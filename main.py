@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -16,6 +18,12 @@ class TodoUpdate(BaseModel):
 
 todos: list[Todo] = []
 next_id = 1
+
+
+@app.get("/health")
+def health():
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return {"status": "ok", "time": now}
 
 
 @app.get("/todos")

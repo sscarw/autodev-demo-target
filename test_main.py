@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -15,6 +17,24 @@ def reset_state():
     yield
     main.todos.clear()
     main.next_id = 1
+
+
+def test_health_returns_ok_with_utc_timestamp():
+    before = datetime.now(timezone.utc)
+    response = client.get("/health")
+    after = datetime.now(timezone.utc)
+
+    assert response.status_code == 200
+
+    body = response.json()
+    assert body.keys() == {"status", "time"}
+    assert body["status"] == "ok"
+
+    # The timestamp must be a UTC ISO 8601 instant from when the request ran.
+    timestamp = datetime.fromisoformat(body["time"])
+    assert timestamp.tzinfo is not None
+    assert timestamp.utcoffset() == timedelta(0)
+    assert before <= timestamp <= after
 
 
 @pytest.mark.parametrize("title", ["", "   ", "\t", "\n", " \t\n "])
