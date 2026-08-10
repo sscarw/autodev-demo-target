@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -20,7 +22,8 @@ next_id = 1
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return {"status": "ok", "time": now}
 
 
 @app.get("/todos")
