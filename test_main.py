@@ -17,6 +17,13 @@ def reset_state():
     main.next_id = 1
 
 
+def test_health_returns_ok():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
 @pytest.mark.parametrize("title", ["", "   ", "\t", "\n", " \t\n "])
 def test_create_todo_rejects_blank_title(title):
     response = client.post("/todos", params={"title": title})

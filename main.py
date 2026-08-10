@@ -18,6 +18,11 @@ todos: list[Todo] = []
 next_id = 1
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.get("/todos")
 def list_todos(done: bool | None = None):
     if done is None:
