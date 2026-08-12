@@ -47,6 +47,13 @@ def create_todo(title: str):
     return todo
 
 
+@app.delete("/todos")
+def clear_todos():
+    deleted = len(todos)
+    todos.clear()
+    return {"deleted": deleted}
+
+
 @app.get("/todos/{todo_id}")
 def get_todo(todo_id: int):
     for todo in todos:
