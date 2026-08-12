@@ -76,6 +76,67 @@ def test_rejection_does_not_disturb_later_ids():
     assert second.json()["id"] == 2
 
 
+def test_clear_todos_deletes_every_todo():
+    client.post("/todos", params={"title": "Buy milk"})
+    client.post("/todos", params={"title": "Walk dog"})
+    client.post("/todos", params={"title": "Write tests"})
+
+    response = client.delete("/todos")
+
+    assert response.status_code == 200
+    assert response.json() == {"deleted": 3}
+
+    # The list is genuinely empty afterwards, not just reported as such.
+    assert client.get("/todos").json() == []
+    assert main.todos == []
+
+
+def test_clear_todos_on_empty_list_reports_zero():
+    response = client.delete("/todos")
+
+    assert response.status_code == 200
+    assert response.json() == {"deleted": 0}
+    assert client.get("/todos").json() == []
+
+
+def test_clear_todos_is_idempotent():
+    client.post("/todos", params={"title": "Buy milk"})
+
+    assert client.delete("/todos").json() == {"deleted": 1}
+    assert client.delete("/todos").json() == {"deleted": 0}
+
+
+def test_cleared_todos_are_no_longer_retrievable():
+    todo_id = client.post("/todos", params={"title": "Buy milk"}).json()["id"]
+
+    client.delete("/todos")
+
+    assert client.get(f"/todos/{todo_id}").status_code == 404
+    assert client.delete(f"/todos/{todo_id}").status_code == 404
+
+
+def test_clear_todos_does_not_recycle_ids():
+    first_id = client.post("/todos", params={"title": "Buy milk"}).json()["id"]
+
+    client.delete("/todos")
+
+    # Ids stay monotonic after a clear so a stale id can never address a new todo.
+    second_id = client.post("/todos", params={"title": "Walk dog"}).json()["id"]
+    assert second_id > first_id
+
+
+def test_clear_todos_does_not_shadow_single_delete():
+    """DELETE /todos and DELETE /todos/{id} must remain distinct routes."""
+    keep_id = client.post("/todos", params={"title": "Keep me"}).json()["id"]
+    drop_id = client.post("/todos", params={"title": "Drop me"}).json()["id"]
+
+    response = client.delete(f"/todos/{drop_id}")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == drop_id
+    assert [todo["id"] for todo in client.get("/todos").json()] == [keep_id]
+
+
 def test_other_endpoints_unaffected():
     todo_id = client.post("/todos", params={"title": "Buy milk"}).json()["id"]
 
